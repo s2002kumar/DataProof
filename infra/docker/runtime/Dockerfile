@@ -8,9 +8,9 @@
 # Build from the repository root (the root .dockerignore limits the context):
 #   docker build -f infra/docker/runtime/Dockerfile -t dataproof-runtime:dev .
 
-FROM ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
 
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159 AS dependencies
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS dependencies
 COPY --from=uv /uv /usr/local/bin/uv
 COPY sample-app/pyproject.toml sample-app/uv.lock /build/
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
@@ -27,7 +27,7 @@ WORKDIR /opt/web
 COPY sample-app/web/package.json sample-app/web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-workspace --config.node-linker=hoisted
 
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --from=web-dependencies /usr/local/bin/node /usr/local/bin/node
 COPY --from=web-dependencies /opt/web/node_modules /opt/web/node_modules
