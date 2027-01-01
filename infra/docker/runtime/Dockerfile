@@ -8,9 +8,9 @@
 # Build from the repository root (the root .dockerignore limits the context):
 #   docker build -f infra/docker/runtime/Dockerfile -t dataproof-runtime:dev .
 
-FROM ghcr.io/astral-sh/uv:0.13.6@sha256:af22a52f5eafef3d78e551599d405c02df61919d18028f0cea8eda93bc9986d0 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159 AS dependencies
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS dependencies
 COPY --from=uv /uv /usr/local/bin/uv
 COPY sample-app/pyproject.toml sample-app/uv.lock /build/
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
@@ -21,13 +21,13 @@ RUN uv sync --frozen --no-dev --no-install-project --project /build
 
 # Frontend dependencies, only from the frontend's lockfile, as a flat node_modules that steps
 # link into the source they build (ADR-0004: the task never installs anything).
-FROM node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS web-dependencies
+FROM node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web-dependencies
 RUN npm install --global pnpm@11.11.0
 WORKDIR /opt/web
 COPY sample-app/web/package.json sample-app/web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-workspace --config.node-linker=hoisted
 
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --from=web-dependencies /usr/local/bin/node /usr/local/bin/node
 COPY --from=web-dependencies /opt/web/node_modules /opt/web/node_modules
